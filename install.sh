@@ -46,10 +46,9 @@ function install_macos {
     eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
 
-  if [ ! -d "/Applications/iTerm.app" ]; then
-    echo "Installing iTerm2"
-    brew tap homebrew/cask
-    brew install iterm2 --cask
+  if [ ! -d "/Applications/Ghostty.app" ]; then
+    echo "Installing Ghostty"
+    brew install --cask ghostty
   fi
 
   if [ "$(is_installed zsh)" == "0" ]; then
@@ -201,7 +200,7 @@ function install_theme {
   echo 'colorscheme dracula' > "$HOME/.vimrc.theme"
 
   if [[ $OSTYPE == darwin* ]]; then
-    echo "iTerm2 color scheme is available at $(pwd)/schemes/dracula.itermcolors"
+    echo "For Ghostty, add 'theme = Dracula' to ~/.config/ghostty/config"
   fi
 }
 
