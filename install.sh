@@ -25,6 +25,34 @@ function install_claude_code {
   fi
 }
 
+function install_pi {
+  if [ "$(is_installed pi)" == "0" ]; then
+    echo "Installing pi"
+    curl -fsSL https://pi.dev/install.sh | sh
+  fi
+}
+
+function install_codex {
+  if [ "$(is_installed codex)" == "0" ]; then
+    echo "Installing Codex"
+    curl -fsSL https://chatgpt.com/codex/install.sh | sh
+  fi
+}
+
+function install_agy {
+  if [ "$(is_installed agy)" == "0" ]; then
+    echo "Installing Antigravity CLI"
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+  fi
+}
+
+function install_coding_agents {
+  install_claude_code
+  install_pi
+  install_codex
+  install_agy
+}
+
 function install_oh_my_zsh {
   if [[ ! -d ~/.oh-my-zsh ]]; then
     echo "Installing oh-my-zsh"
@@ -108,7 +136,7 @@ function install_macos {
     fi
   fi
 
-  install_claude_code
+  install_coding_agents
 }
 
 function install_linux {
@@ -151,7 +179,7 @@ function install_linux {
     pip3 install --user neovim --upgrade
   fi
 
-  install_claude_code
+  install_coding_agents
   install_nvm
 }
 
