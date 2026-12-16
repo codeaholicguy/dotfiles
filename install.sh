@@ -18,6 +18,13 @@ function install_nvm {
   fi
 }
 
+function install_claude_code {
+  if [ "$(is_installed claude)" == "0" ]; then
+    echo "Installing Claude Code"
+    curl -fsSL https://claude.ai/install.sh | bash
+  fi
+}
+
 function install_oh_my_zsh {
   if [[ ! -d ~/.oh-my-zsh ]]; then
     echo "Installing oh-my-zsh"
@@ -63,6 +70,11 @@ function install_macos {
     brew install ripgrep
   fi
 
+  if [ "$(is_installed jq)" == "0" ]; then
+    echo "Installing jq"
+    brew install jq
+  fi
+
   if [ "$(is_installed fzf)" == "0" ]; then
     echo "Installing fzf"
     brew install fzf
@@ -95,6 +107,8 @@ function install_macos {
       pip3 install neovim --upgrade
     fi
   fi
+
+  install_claude_code
 }
 
 function install_linux {
@@ -117,6 +131,7 @@ function install_linux {
   [ "$(is_installed tmux)" == "0" ] && packages+=(tmux)
   [ "$(is_installed nvim)" == "0" ] && packages+=(neovim)
   [ "$(is_installed rg)" == "0" ] && packages+=(ripgrep)
+  [ "$(is_installed jq)" == "0" ] && packages+=(jq)
   [ "$(is_installed pip3)" == "0" ] && packages+=(python3-pip)
 
   if [ ${#packages[@]} -gt 0 ]; then
@@ -136,6 +151,7 @@ function install_linux {
     pip3 install --user neovim --upgrade
   fi
 
+  install_claude_code
   install_nvm
 }
 
@@ -186,6 +202,22 @@ function link_dotfiles {
     echo "Creating .zshrc.local"
     touch ~/.zshrc.local
   fi
+
+  install_claude
+}
+
+function install_claude {
+  echo "Copying Claude Code config"
+  mkdir -p "$HOME/.claude"
+
+  cp "$(pwd)/claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
+
+  # Claude Code writes to settings.json, so never overwrite an existing one
+  if [[ -f "$HOME/.claude/settings.json" ]]; then
+    echo "$HOME/.claude/settings.json already exists, skipping"
+  else
+    cp "$(pwd)/claude/settings.json" "$HOME/.claude/settings.json"
+  fi
 }
 
 function install_theme {
@@ -224,6 +256,7 @@ function usage {
   echo "  --linux        Install Ubuntu dependencies and dotfiles"
   echo "  --deps         Install dependencies for the current OS"
   echo "  --dotfiles     Backup existing files and link dotfiles only"
+  echo "  --claude       Install Claude Code and copy its settings and statusline"
   echo "  --theme        Install Dracula theme links and opt-in config"
   echo "  --backup       Backup existing dotfiles only"
   echo "  --post-install Install vim/coc plugins and nvm"
@@ -264,6 +297,11 @@ while test $# -gt 0; do
     --dotfiles)
       backup
       link_dotfiles
+      exit
+      ;;
+    --claude)
+      install_claude_code
+      install_claude
       exit
       ;;
     --theme)

@@ -23,6 +23,10 @@ Or run those steps separately:
     ./install.sh --deps
     ./install.sh --dotfiles
 
+To install only Claude Code and copy its settings and statusline into `~/.claude` (an existing `settings.json` is left untouched):
+
+    ./install.sh --claude
+
 Theme setup is opt-in:
 
     ./install.sh --theme
